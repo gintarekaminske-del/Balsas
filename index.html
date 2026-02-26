@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="dark light" />
+  <title>Avataro kūrimo procesas | Profesionalus atsiskaitymas</title>
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0B1020;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.10);
+      --stroke2: rgba(255,255,255,.16);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.55);
+
+      --acc:#6EE7FF;
+      --acc2:#A78BFA;
+      --ok:#34D399;
+      --warn:#FBBF24;
+
+      --shadow: 0 20px 60px rgba(0,0,0,.50);
+      --shadow2: 0 12px 30px rgba(0,0,0,.45);
+
+      --r-lg: 26px;
+      --r-md: 18px;
+      --r-sm: 14px;
+
+      --max: 1100px;
+    }
+
+    * { box-sizing:border-box; }
+    html, body { height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(103,232,249,.18), transparent 65%),
+        radial-gradient(900px 700px at 85% 20%, rgba(167,139,250,.18), transparent 60%),
+        radial-gradient(900px 700px at 35% 85%, rgba(52,211,153,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    /* subtle animated grain */
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+      opacity:.06;
+      mix-blend-mode:overlay;
+      animation: grain 9s steps(8) infinite;
+    }
+    @keyframes grain{
+      0%{ transform:translate3d(0,0,0); }
+      20%{ transform:translate3d(-2%,1%,0); }
+      40%{ transform:translate3d(-1%,-2%,0); }
+      60%{ transform:translate3d(2%,1%,0); }
+      80%{ transform:translate3d(1%,-1%,0); }
+      100%{ transform:translate3d(0,0,0); }
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    button{ font:inherit; }
+
+    /* top progress */
+    .progress{
+      position:fixed;
+      top:0; left:0;
+      height:4px;
+      width:0%;
+      z-index:999;
+      background: linear-gradient(90deg, var(--acc), var(--acc2));
+      box-shadow: 0 0 18px rgba(110,231,255,.45);
+    }
+
+    /* layout */
+    .wrap{
+      width:min(var(--max), calc(100% - 48px));
+      margin:0 auto;
+    }
+
+    /* header */
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter: blur(14px);
+      background: rgba(5,8,18,.55);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:14px 0;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 220px;
+    }
+    .logo{
+      width:40px; height:40px;
+      border-radius: 14px;
+      background:
+        radial-gradient(16px 16px at 35% 30%, rgba(255,255,255,.8), transparent 60%),
+        linear-gradient(135deg, rgba(110,231,255,.85), rgba(167,139,250,.85));
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .brand h1{
+      margin:0;
+      font-size: 14px;
+      letter-spacing:.4px;
+      font-weight: 700;
+    }
+    .brand p{
+      margin:2px 0 0 0;
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+    .chip{
+      padding:9px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing:.2px;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .chip:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.16);
+      color: rgba(255,255,255,.88);
+    }
+    .chip[aria-current="page"]{
+      background: linear-gradient(135deg, rgba(110,231,255,.18), rgba(167,139,250,.18));
+      border-color: rgba(255,255,255,.18);
+      color: rgba(255,255,255,.90);
+    }
+
+    .actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 220px;
+      justify-content:flex-end;
+    }
+    .btn{
+      padding:10px 13px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      color: rgba(255,255,255,.88);
+      cursor:pointer;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      letter-spacing:.2px;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.07);
+      border-color: rgba(255,255,255,.18);
+    }
+    .btn.primary{
+      border-color: rgba(110,231,255,.35);
+      background: linear-gradient(135deg, rgba(110,231,255,.20), rgba(167,139,250,.18));
+      box-shadow: 0 12px 30px rgba(110,231,255,.12);
+    }
+
+    /* hero */
+    .hero{
+      padding: 64px 0 38px;
+    }
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 26px;
+      align-items:stretch;
+    }
+    .heroCard{
+      border-radius: var(--r-lg);
+      padding: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .heroCard::after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:
+        radial-gradient(closest-side, rgba(110,231,255,.25), transparent 60%),
+        radial-gradient(closest-side, rgba(167,139,250,.18), transparent 55%);
+      transform: rotate(12deg);
+      opacity:.45;
+      pointer-events:none;
+    }
+    .heroContent{
+      position:relative;
+      z-index:1;
+    }
+    .kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+      color: rgba(255,255,255,.82);
+      font-size: 12px;
+      letter-spacing:.3px;
+    }
+    .dot{
+      width:8px; height:8px;
+      border-radius:999px;
+      background: var(--ok);
+      box-shadow: 0 0 14px rgba(52,211,153,.55);
+    }
+    .heroTitle{
+      margin: 14px 0 10px;
+      font-size: clamp(28px, 3.1vw, 44px);
+      line-height: 1.05;
+      letter-spacing:-.8px;
+      font-weight: 800;
+    }
+    .heroTitle span{
+      background: linear-gradient(90deg, var(--acc), var(--acc2));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .heroText{
+      margin: 0;
+      max-width: 62ch;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .heroRow{
+      margin-top: 18px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .meta{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top: 18px;
+      color: var(--muted2);
+      font-size: 12px;
+    }
+    .metaItem{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .badge{
+      width:22px;height:22px;border-radius:8px;
+      background: rgba(110,231,255,.14);
+      border:1px solid rgba(110,231,255,.25);
+      display:grid;place-items:center;
+      font-size: 12px;
+    }
+
+    .sideCard{
+      border-radius: var(--r-lg);
+      padding: 22px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow2);
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .stepper{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .step{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.12);
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+      cursor:pointer;
+    }
+    .step:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+    }
+    .step.active{
+      border-color: rgba(110,231,255,.32);
+      background: linear-gradient(135deg, rgba(110,231,255,.14), rgba(167,139,250,.12));
+    }
+    .num{
+      width:28px;height:28px;border-radius:10px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      display:grid;place-items:center;
+      font-weight:700;
+      color: rgba(255,255,255,.92);
+      flex: 0 0 28px;
+    }
+    .step.active .num{
+      border-color: rgba(110,231,255,.35);
+      background: rgba(110,231,255,.14);
+    }
+    .step h3{
+      margin: 1px 0 4px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing:.2px;
+    }
+    .step p{
+      margin:0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted2);
+    }
+
+    /* sections */
+    .section{
+      padding: 32px 0 70px;
+    }
+
+    .panel{
+      border-radius: var(--r-lg);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      position:relative;
+    }
+    .panelHeader{
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .panelHeader .title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width: 260px;
+    }
+    .panelHeader h2{
+      margin:0;
+      font-size: 16px;
+      letter-spacing:.2px;
+    }
+    .panelHeader .sub{
+      margin:0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height:1.6;
+      max-width: 70ch;
+    }
+
+    .panelBody{
+      padding: 20px;
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items:stretch;
+    }
+
+    .card{
+      border-radius: var(--r-md);
+      background: rgba(0,0,0,.14);
+      border: 1px solid rgba(255,255,255,.10);
+      padding: 16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-height: 210px;
+    }
+    .card h3{
+      margin:0;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .card p{
+      margin:0;
+      font-size: 13px;
+      line-height:1.65;
+      color: var(--muted);
+    }
+
+    .media{
+      border-radius: var(--r-md);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      overflow:hidden;
+      position:relative;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    .media img{
+      width:100%;
+      display:block;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .mediaControls{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .hint{
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .player{
+      width:100%;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    audio, video{
+      width:100%;
+      outline:none;
+    }
+    video{
+      border-radius: 14px;
+      background: rgba(0,0,0,.35);
+    }
+
+    .timeline{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .tItem{
+      padding: 12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .tIcon{
+      width:28px;height:28px;border-radius:10px;
+      display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      flex:0 0 28px;
+      color: rgba(255,255,255,.90);
+      font-size: 12px;
+    }
+    .tItem strong{
+      display:block;
+      font-size: 12.5px;
+      letter-spacing:.2px;
+      margin-bottom: 3px;
+    }
+    .tItem span{
+      font-size: 12px;
+      line-height:1.5;
+      color: var(--muted2);
+    }
+
+    /* reveal on scroll */
+    .reveal{
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.in{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* modal */
+    dialog{
+      width:min(980px, calc(100% - 32px));
+      border:none;
+      border-radius: 22px;
+      padding:0;
+      background: rgba(10,14,30,.92);
+      color: var(--text);
+      box-shadow: 0 30px 90px rgba(0,0,0,.65);
+      border: 1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+    }
+    dialog::backdrop{
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+    }
+    .modalHead{
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .modalHead strong{ font-size: 13px; }
+    .modalBody{ padding: 14px; }
+
+    .kbd{
+      font-size: 11px;
+      color: rgba(255,255,255,.70);
+      border:1px solid rgba(255,255,255,.16);
+      border-bottom-color: rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    footer{
+      padding: 26px 0 40px;
+      color: var(--muted2);
+      font-size: 12px;
+      text-align:center;
+    }
+
+    /* responsive */
+    @media (max-width: 980px){
+      .heroGrid{ grid-template-columns: 1fr; }
+      .actions{ min-width:auto; }
+      .brand{ min-width:auto; }
+    }
+    @media (max-width: 860px){
+      .grid2{ grid-template-columns: 1fr; }
+      .nav{ display:none; }
+      .topbar{ justify-content:space-between; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+      body::before{ display:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress" id="progress"></div>
+
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand" aria-label="Projekto pavadinimas">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Avataro kūrimo procesas</h1>
+            <p>Nuotrauka → Audio → Kalbantis video</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Greita navigacija">
+          <a class="chip" href="#overview" id="nav-overview">Apžvalga</a>
+          <a class="chip" href="#photo" id="nav-photo">1. Nuotrauka</a>
+          <a class="chip" href="#audio" id="nav-audio">2. Audio</a>
+          <a class="chip" href="#video" id="nav-video">3. Video</a>
+        </nav>
+
+        <div class="actions">
+          <button class="btn" id="btnFullscreen" title="Visas ekranas">⛶ Visas ekranas</button>
+          <button class="btn primary" id="btnStart" title="Pradėti nuo 1 žingsnio">▶ Pradėti</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <section class="hero" id="overview">
+      <div class="heroGrid">
+        <div class="heroCard reveal">
+          <div class="heroContent">
+            <div class="kicker"><span class="dot" aria-hidden="true"></span> Interaktyvus demonstravimas atsiskaitymui</div>
+            <h2 class="heroTitle">Nuo <span>avataro</span> iki <span>kalbančio video</span></h2>
+            <p class="heroText">
+              Ši svetainė aiškiai parodo visą išmoktą procesą: (1) avataro vizualas,
+              (2) balso sintezė (audio), (3) galutinis video su kalbančiu avataru ir subtitrais.
+              Kiekviename žingsnyje pateikiama trumpa metodika, failai ir peržiūra.
+            </p>
+
+            <div class="heroRow">
+              <a class="btn primary" href="#photo">Eiti į 1 žingsnį →</a>
+              <button class="btn" id="btnOpenQuick">Greita peržiūra</button>
+              <span class="kbd" title="Trumpiniai">J / K – kitas / ankstesnis • Space – play/pause</span>
+            </div>
+
+            <div class="meta" aria-label="Santrauka">
+              <div class="metaItem"><span class="badge">⏱</span> ~1–2 min demonstracija</div>
+              <div class="metaItem"><span class="badge">✓</span> Interaktyvūs grotuvo valdikliai</div>
+              <div class="metaItem"><span class="badge">⚙</span> Vienas HTML failas</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sideCard reveal" aria-label="Žingsniai">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <strong style="font-size:13px;letter-spacing:.2px;">Procesas (3 žingsniai)</strong>
+            <span style="font-size:12px;color:var(--muted2);">Spausk, kad pereitum</span>
+          </div>
+
+          <div class="stepper" id="stepper">
+            <div class="step active" data-target="#photo" role="button" tabindex="0" aria-label="Eiti į 1 žingsnį">
+              <div class="num">1</div>
+              <div>
+                <h3>Avataro nuotrauka</h3>
+                <p>AI sugeneruotas / parinktas vizualas kaip pagrindas.</p>
+              </div>
+            </div>
+            <div class="step" data-target="#audio" role="button" tabindex="0" aria-label="Eiti į 2 žingsnį">
+              <div class="num">2</div>
+              <div>
+                <h3>Audio (balso sintezė)</h3>
+                <p>Tekstas paverčiamas natūraliu balsu (mp3).</p>
+              </div>
+            </div>
+            <div class="step" data-target="#video" role="button" tabindex="0" aria-label="Eiti į 3 žingsnį">
+              <div class="num">3</div>
+              <div>
+                <h3>Kalbantis video</h3>
+                <p>Avataras + audio + judesys + subtitrai (mp4).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline" aria-label="Metodika trumpai">
+            <div class="tItem">
+              <div class="tIcon">🎨</div>
+              <div><strong>Vizualas</strong><span>Pasirenkamas stilius, nuotaika, kompozicija.</span></div>
+            </div>
+            <div class="tItem">
+              <div class="tIcon">🎙</div>
+              <div><strong>Balsas</strong><span>Parenkamas tembras, greitis, aiškumas.</span></div>
+            </div>
+            <div class="tItem">
+              <div class="tIcon">🎬</div>
+              <div><strong>Sinchronizacija</strong><span>Lūpų judesys + subtitrai galutiniame klipe.</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section class="section" id="photo">
+      <div class="panel reveal">
+        <div class="panelHeader">
+          <div class="title">
+            <h2>1. Avataro nuotrauka (vizualinis identitetas)</h2>
+            <p class="sub">
+              Šiame etape paruošiamas avataro vaizdas. Tikslas – aiškus, „presentable“ personažas,
+              tinkantis edukaciniam / informaciniam turiniui.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="btnZoomAvatar">🔍 Padidinti</button>
+            <a class="btn primary" href="#audio">Toliau → 2 žingsnis</a>
+          </div>
+        </div>
+
+        <div class="panelBody">
+          <div class="grid2">
+            <div class="media" aria-label="Avataro vaizdas">
+              <img src="Avataras 2.png" alt="Avataras (nuotrauka)" id="avatarImg"/>
+              <div class="mediaControls">
+                <span class="hint">Patarimas: demonstracijoje paminėk, kodėl pasirinktas šis stilius (emocija, aiškumas, tema).</span>
+                <button class="btn" id="btnDownloadNote1" title="Pastaba: jei reikia, failą galima pateikti kartu su projektu">📎 Failas</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Ką parodau atsiskaityme</h3>
+              <p>
+                • Koks buvo tikslas (pvz., edukacinis personažas).<br/>
+                • Kokius kriterijus taikiau (aiškus veidas, neutrali emocija, aukšta raiška).<br/>
+                • Kodėl tai svarbu tolimesniems etapams (lūpų judesiui, apšvietimui, vientisumui).
+              </p>
+
+              <h3>Rezultatas</h3>
+              <p>
+                Sukurtas vieningas avataro vizualas, paruoštas balso sintezei ir video animacijai.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="section" id="audio">
+      <div class="panel reveal">
+        <div class="panelHeader">
+          <div class="title">
+            <h2>2. Audio (balso sintezė iš teksto)</h2>
+            <p class="sub">
+              Šiame etape tekstas paverčiamas į natūralų balso įrašą (mp3).
+              Atsiskaityme verta paminėti balso stiliaus pasirinkimą (ramus, aiškus, informacinis).
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="btnPlayAudio">▶ Groti</button>
+            <button class="btn" id="btnPauseAudio">⏸ Pauzė</button>
+            <a class="btn primary" href="#video">Toliau → 3 žingsnis</a>
+          </div>
+        </div>
+
+        <div class="panelBody">
+          <div class="grid2">
+            <div class="player" aria-label="Audio grotuvas">
+              <strong style="font-size:13px;letter-spacing:.2px;">Audio failas</strong>
+              <audio id="audioPlayer" controls preload="metadata">
+                <source src="ElevenLabs_2026-02-24T20_15_12_Katherine - Calm Luxury Narrator_pvc_sp110_s55_sb80_v3.mp3" type="audio/mpeg">
+                Jūsų naršyklė nepalaiko audio elemento.
+              </audio>
+              <div class="hint" id="audioStatus">Paruošta. Spausk „Groti“ arba naudok Space (kai fokusas ant puslapio).</div>
+            </div>
+
+            <div class="card">
+              <h3>Ką parodau atsiskaityme</h3>
+              <p>
+                • Įvestis: tekstas + norimas tonas (pvz., ramus naratoriaus balsas).<br/>
+                • Parametrai: aiškumas, greitis, intonacija (jei taikyta).<br/>
+                • Kodėl audio svarbus: video sinchronizacija, profesionalus įspūdis.
+              </p>
+
+              <h3>Rezultatas</h3>
+              <p>
+                Sugeneruotas mp3 įrašas, paruoštas sujungti su avataru (lūpų sinchronizacijai) ir subtitrams.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="section" id="video">
+      <div class="panel reveal">
+        <div class="panelHeader">
+          <div class="title">
+            <h2>3. Galutinis video su kalbančiu avataru (su subtitrais)</h2>
+            <p class="sub">
+              Šiame etape sujungiamas avataro vaizdas ir sugeneruotas balsas, sukuriamas kalbantis video.
+              Įrašas pateiktas su subtitrais, kad būtų lengviau vertinti turinio aiškumą.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="btnPlayVideo">▶ Groti</button>
+            <button class="btn" id="btnPauseVideo">⏸ Pauzė</button>
+            <button class="btn primary" id="btnTheater">🎥 Teatro režimas</button>
+          </div>
+        </div>
+
+        <div class="panelBody">
+          <div class="grid2">
+            <div class="player" aria-label="Video grotuvas">
+              <strong style="font-size:13px;letter-spacing:.2px;">Video failas</strong>
+              <video id="videoPlayer" controls preload="metadata">
+                <source src="Klimato_kaita_with_captions.mp4" type="video/mp4">
+                Jūsų naršyklė nepalaiko video elemento.
+              </video>
+              <div class="hint" id="videoStatus">Paruošta. Patarimas: atsiskaityme parodyk 10–20 s fragmentą ir pabrėžk subtitrus.</div>
+            </div>
+
+            <div class="card">
+              <h3>Ką parodau atsiskaityme</h3>
+              <p>
+                • Sujungimas: avataras + audio → kalbėjimo animacija.<br/>
+                • Kokybė: aiškus veidas, stabilus apšvietimas, suprantama dikcija.<br/>
+                • Subtitrai: prieinamumas ir patogesnis vertinimas.
+              </p>
+
+              <h3>Rezultatas</h3>
+              <p>
+                Galutinis mp4 su kalbančiu avataru ir subtitrais – pilnas, demonstracijai paruoštas produktas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="reveal">
+      <div>
+        Paruošta profesionaliam pristatymui: aiški struktūra, interaktyvūs elementai, žingsnių navigacija ir greitos komandos.
+        <br/>Jei atidarai iš lokalaus failo ir kažkas negroja – paleisk per paprastą vietinį serverį (pvz., VS Code „Live Server“).
+      </div>
+    </footer>
+  </main>
+
+  <!-- QUICK MODAL -->
+  <dialog id="quick">
+    <div class="modalHead">
+      <strong>Greita peržiūra</strong>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="kbd">Esc – uždaryti</span>
+        <button class="btn" id="btnCloseQuick">✕ Uždaryti</button>
+      </div>
+    </div>
+    <div class="modalBody">
+      <div class="grid2" style="grid-template-columns: .9fr 1.1fr;">
+        <div class="media">
+          <img src="Avataras 2.png" alt="Avataras (padidintas)" />
+          <div class="mediaControls">
+            <span class="hint">Žingsnis 1: Avataro vaizdas</span>
+            <button class="btn" id="btnJumpPhoto">Eiti →</button>
+          </div>
+        </div>
+
+        <div class="player">
+          <strong style="font-size:13px;letter-spacing:.2px;">Žingsnis 2: Audio (mp3)</strong>
+          <audio id="audioQuick" controls preload="metadata">
+            <source src="ElevenLabs_2026-02-24T20_15_12_Katherine - Calm Luxury Narrator_pvc_sp110_s55_sb80_v3.mp3" type="audio/mpeg">
+          </audio>
+          <div class="hint">Žingsnis 3: Video – peržiūrėk pagrindiniame puslapyje (teatro režimas).</div>
+          <button class="btn primary" id="btnJumpVideo">Atidaryti video skyrių</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- AVATAR MODAL -->
+  <dialog id="avatarModal">
+    <div class="modalHead">
+      <strong>Avataro peržiūra</strong>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="kbd">Esc – uždaryti</span>
+        <button class="btn" id="btnCloseAvatar">✕ Uždaryti</button>
+      </div>
+    </div>
+    <div class="modalBody">
+      <div class="media">
+        <img src="Avataras 2.png" alt="Avataras (didelė peržiūra)" style="aspect-ratio:auto; max-height: 72vh; object-fit:contain; background:rgba(0,0,0,.25);" />
+      </div>
+    </div>
+  </dialog>
+
+  <!-- THEATER MODAL -->
+  <dialog id="theater">
+    <div class="modalHead">
+      <strong>Teatro režimas</strong>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="kbd">Space – play/pause • Esc – uždaryti</span>
+        <button class="btn" id="btnCloseTheater">✕ Uždaryti</button>
+      </div>
+    </div>
+    <div class="modalBody">
+      <video id="videoTheater" controls preload="metadata" style="width:100%; border-radius: 16px; border:1px solid rgba(255,255,255,.10); background:rgba(0,0,0,.35);">
+        <source src="Klimato_kaita_with_captions.mp4" type="video/mp4">
+      </video>
+      <div class="hint" style="margin-top:10px;">
+        Patarimas: atsiskaityme parodyk trumpą fragmentą ir pasakyk, kaip buvo sujungtas audio su avataru bei pridėti subtitrai.
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Smooth scroll (fallback for older browsers)
+    document.documentElement.style.scrollBehavior = "smooth";
+
+    const progress = document.getElementById('progress');
+    const revealEls = Array.from(document.querySelectorAll('.reveal'));
+    const navLinks = [
+      { id: 'overview', el: document.getElementById('nav-overview') },
+      { id: 'photo',    el: document.getElementById('nav-photo') },
+      { id: 'audio',    el: document.getElementById('nav-audio') },
+      { id: 'video',    el: document.getElementById('nav-video') }
+    ];
+
+    const stepper = document.getElementById('stepper');
+    const steps = Array.from(stepper.querySelectorAll('.step'));
+
+    const audio = document.getElementById('audioPlayer');
+    const video = document.getElementById('videoPlayer');
+    const audioStatus = document.getElementById('audioStatus');
+    const videoStatus = document.getElementById('videoStatus');
+
+    // Modals
+    const quick = document.getElementById('quick');
+    const avatarModal = document.getElementById('avatarModal');
+    const theater = document.getElementById('theater');
+    const videoTheater = document.getElementById('videoTheater');
+
+    // Buttons
+    document.getElementById('btnStart').addEventListener('click', () => go('#photo'));
+    document.getElementById('btnOpenQuick').addEventListener('click', () => openDialog(quick));
+    document.getElementById('btnCloseQuick').addEventListener('click', () => closeDialog(quick));
+
+    document.getElementById('btnZoomAvatar').addEventListener('click', () => openDialog(avatarModal));
+    document.getElementById('btnCloseAvatar').addEventListener('click', () => closeDialog(avatarModal));
+
+    document.getElementById('btnPlayAudio').addEventListener('click', () => audio.play());
+    document.getElementById('btnPauseAudio').addEventListener('click', () => audio.pause());
+
+    document.getElementById('btnPlayVideo').addEventListener('click', () => video.play());
+    document.getElementById('btnPauseVideo').addEventListener('click', () => video.pause());
+
+    document.getElementById('btnTheater').addEventListener('click', () => {
+      // sync time from main video into theater
+      try { videoTheater.currentTime = video.currentTime || 0; } catch(e){}
+      openDialog(theater);
+      // pause main to avoid double audio
+      video.pause();
+    });
+    document.getElementById('btnCloseTheater').addEventListener('click', () => closeDialog(theater));
+
+    document.getElementById('btnJumpPhoto').addEventListener('click', () => { closeDialog(quick); go('#photo'); });
+    document.getElementById('btnJumpVideo').addEventListener('click', () => { closeDialog(quick); go('#video'); });
+
+    document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+
+    // Stepper navigation
+    steps.forEach(step => {
+      step.addEventListener('click', () => go(step.dataset.target));
+      step.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          go(step.dataset.target);
+        }
+      });
+    });
+
+    // Helper: scroll to
+    function go(hash){
+      const el = document.querySelector(hash);
+      if(!el) return;
+      el.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    // Progress bar + reveal + active nav/step
+    const sectionEls = ['overview','photo','audio','video'].map(id => document.getElementById(id));
+    const ioReveal = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if(en.isIntersecting) en.target.classList.add('in');
+      });
+    }, { threshold: 0.18 });
+
+    revealEls.forEach(el => ioReveal.observe(el));
+
+    const ioSection = new IntersectionObserver((entries) => {
+      // pick the most visible section
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if(!visible) return;
+
+      const id = visible.target.id;
+
+      // nav highlighting
+      navLinks.forEach(n => n.el && n.el.setAttribute('aria-current', n.id === id ? 'page' : 'false'));
+
+      // stepper highlighting
+      const stepIndex = id === 'photo' ? 0 : id === 'audio' ? 1 : id === 'video' ? 2 : -1;
+      steps.forEach((s,i) => s.classList.toggle('active', i === stepIndex));
+    }, { threshold: [0.2, 0.35, 0.5, 0.65] });
+
+    sectionEls.forEach(sec => ioSection.observe(sec));
+
+    // page scroll progress
+    window.addEventListener('scroll', () => {
+      const doc = document.documentElement;
+      const scrollTop = doc.scrollTop;
+      const scrollHeight = doc.scrollHeight - doc.clientHeight;
+      const pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+      progress.style.width = pct.toFixed(2) + '%';
+    }, { passive:true });
+
+    // Audio status
+    audio.addEventListener('play', () => audioStatus.textContent = 'Groja audio… (Space = pauzė / groti, jei fokusas puslapyje).');
+    audio.addEventListener('pause', () => audioStatus.textContent = 'Audio sustabdytas.');
+    audio.addEventListener('ended', () => audioStatus.textContent = 'Audio baigtas. Galima kartoti arba pereiti į video.');
+
+    // Video status
+    video.addEventListener('play', () => videoStatus.textContent = 'Groja video… (Space = pauzė / groti, jei fokusas puslapyje).');
+    video.addEventListener('pause', () => videoStatus.textContent = 'Video sustabdytas.');
+    video.addEventListener('ended', () => videoStatus.textContent = 'Video baigtas. Atsiskaitymui užtenka trumpo fragmento + paaiškinimo.');
+
+    // Keyboard shortcuts: J/K for next/prev; Space play/pause for current visible media
+    document.addEventListener('keydown', (e) => {
+      const isTyping = ['INPUT','TEXTAREA'].includes(document.activeElement?.tagName);
+      if(isTyping) return;
+
+      // If a dialog open, allow Esc to close handled by browser; Space for theater video
+      const anyOpen = [quick, avatarModal, theater].some(d => d.open);
+
+      if(e.key.toLowerCase() === 'j'){
+        e.preventDefault();
+        jump(1);
+      }
+      if(e.key.toLowerCase() === 'k'){
+        e.preventDefault();
+        jump(-1);
+      }
+      if(e.code === 'Space'){
+        // prevent page scroll
+        e.preventDefault();
+        // If theater open -> control theater video
+        if(theater.open){
+          toggleMedia(videoTheater);
+          return;
+        }
+        // otherwise control whichever is "closest" visible: audio if in audio section, else video if in video section
+        const current = currentSectionId();
+        if(current === 'audio') toggleMedia(audio);
+        else if(current === 'video') toggleMedia(video);
+      }
+    });
+
+    function currentSectionId(){
+      // find section whose top is closest to viewport top (but not too far)
+      const y = window.scrollY;
+      let best = { id:'overview', dist: Infinity };
+      for(const sec of sectionEls){
+        const top = sec.getBoundingClientRect().top;
+        const dist = Math.abs(top - 90);
+        if(dist < best.dist){
+          best = { id: sec.id, dist };
+        }
+      }
+      return best.id;
+    }
+
+    function jump(dir){
+      const order = ['overview','photo','audio','video'];
+      const cur = currentSectionId();
+      let idx = order.indexOf(cur);
+      if(idx < 0) idx = 0;
+      idx = Math.max(0, Math.min(order.length - 1, idx + dir));
+      go('#' + order[idx]);
+    }
+
+    function toggleMedia(m){
+      if(m.paused) m.play();
+      else m.pause();
+    }
+
+    // Dialog helpers
+    function openDialog(d){
+      if(typeof d.showModal === 'function'){
+        d.showModal();
+      }else{
+        // fallback
+        d.setAttribute('open','');
+      }
+    }
+    function closeDialog(d){
+      if(typeof d.close === 'function'){
+        d.close();
+      }else{
+        d.removeAttribute('open');
+      }
+      // stop quick audio to avoid overlap
+      if(d === quick){
+        const aq = document.getElementById('audioQuick');
+        aq.pause();
+        aq.currentTime = 0;
+      }
+      // stop theater video
+      if(d === theater){
+        videoTheater.pause();
+      }
+    }
+
+    // Fullscreen helper
+    async function toggleFullscreen(){
+      try{
+        if(!document.fullscreenElement){
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      }catch(e){
+        // ignore (some browsers block without user gesture, but we already have one)
+      }
+    }
+
+    // Small UX: show file names (for atsiskaitymas)
+    document.getElementById('btnDownloadNote1').addEventListener('click', () => {
+      alert("Failas: Avataras 2.png\n\nPatarimas: pridėk šį failą prie atsiskaitymo kaip priedą arba įkelk į Moodle/Drive kartu su HTML.");
+    });
+
+    // Close modals on click outside (optional polish)
+    [quick, avatarModal, theater].forEach(d => {
+      d.addEventListener('click', (e) => {
+        const rect = d.getBoundingClientRect();
+        const inDialog = (rect.top <= e.clientY && e.clientY <= rect.bottom && rect.left <= e.clientX && e.clientX <= rect.right);
+        if(!inDialog) closeDialog(d);
+      });
+    });
+  </script>
+</body>
+</html>
